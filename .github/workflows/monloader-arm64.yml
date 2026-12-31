@@ -43,8 +43,33 @@ jobs:
         run: BOORUSAMA_USE_FVM=false ./init.sh
       - name: Test Monloader integration
         run: flutter test --no-pub test/monloader_test.dart
-      - name: Build APK
-        run: flutter build apk --flavor prod --release --no-pub --target-platform android-arm64 --split-per-abi
+      - name: Configure permanent Android signing
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$KEYSTORE_BASE64"
+          test -n "$KEYSTORE_PASSWORD"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/monloader-release.p12"
+          {
+            printf 'storeFile=%s\n' "$RUNNER_TEMP/monloader-release.p12"
+            printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'keyAlias=boorusama-monloader\n'
+          } > android/key.properties
+      - name: Build signed ARM64 APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          flutter build apk --flavor prod --release --no-pub --target-platform android-arm64 --split-per-abi --build-number "$((1000 + GITHUB_RUN_NUMBER))"
+      - name: Verify APK signature
+        shell: bash
+        run: |
+          set -euo pipefail
+          apksigner verify --verbose build/app/outputs/flutter-apk/*arm64-v8a*release*.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: boorusama-monloader-arm64-apk
