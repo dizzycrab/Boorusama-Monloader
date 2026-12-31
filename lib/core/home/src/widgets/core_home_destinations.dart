@@ -15,6 +15,7 @@ import '../../../bulk_downloads/widgets.dart';
 import '../../../donate/routes.dart';
 import '../../../download_manager/routes.dart';
 import '../../../download_manager/widgets.dart';
+import '../../../monloader/monloader.dart';
 import '../../../premiums/providers.dart';
 import '../../../premiums/routes.dart';
 import '../../../premiums/types.dart';
@@ -109,6 +110,12 @@ final homeFooterDestinationsProvider = Provider<List<HomeDestination>>((ref) {
       filled: true,
       label: (context) => context.t.sideMenu.get_support,
       open: (_, ref) => goToSettingsPage(ref, scrollTo: 'support'),
+    ),
+    HomeDestination(
+      id: 'monloader_settings',
+      icon: KurumiIcons.settings,
+      label: (_) => 'Monloader settings',
+      open: (context, _) => Monloader.configure(context),
     ),
     HomeDestination(
       id: 'settings',

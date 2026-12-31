@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
+import 'package:kurumi/kurumi.dart' show Kurumi;
 
 /// Local settings and a single-post queue request for Monloader.
 class Monloader {
@@ -20,6 +21,17 @@ class Monloader {
   }
 
   static Future<bool> configure(BuildContext context) async {
+    final overlay = Navigator.of(context, rootNavigator: true).overlay?.context;
+    if (overlay != null) context = overlay;
+    try {
+      return await _configure(context);
+    } catch (_) {
+      if (context.mounted) Kurumi.showErrorToast(context, 'Could not save or load Monloader settings');
+      return false;
+    }
+  }
+
+  static Future<bool> _configure(BuildContext context) async {
     final url = TextEditingController(text: await _storage.read(key: _urlKey) ?? '');
     final token = TextEditingController(text: await _storage.read(key: _tokenKey) ?? '');
     if (!context.mounted) { url.dispose(); token.dispose(); return false; }
@@ -61,6 +73,7 @@ class Monloader {
     if (saved == true) {
       await _storage.write(key: _urlKey, value: url.text.trim());
       await _storage.write(key: _tokenKey, value: token.text.trim());
+      if (context.mounted) Kurumi.showSuccessToast(context, 'Monloader settings saved');
     }
     url.dispose();
     token.dispose();
@@ -109,6 +122,8 @@ class Monloader {
   }
 
   static Future<void> send(BuildContext context, String postUrl) async {
+    final overlay = Navigator.of(context, rootNavigator: true).overlay?.context;
+    if (overlay != null) context = overlay;
     if (postLink(postUrl) == null) {
       final supplied = await _requestPostLink(context);
       if (supplied == null || !context.mounted) return;
@@ -133,17 +148,19 @@ class Monloader {
       try {
         final response = await client.send(request).timeout(const Duration(seconds: 30));
         if (!context.mounted) return;
-        _message(context, response.statusCode >= 200 && response.statusCode < 300
-            ? 'Sent to Monloader' : 'Monloader returned HTTP ${response.statusCode}');
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          Kurumi.showSuccessToast(context, 'Sent to Monloader');
+        } else {
+          Kurumi.showErrorToast(context, 'Monloader returned HTTP ${response.statusCode}');
+        }
       } finally {
         client.close();
       }
     } catch (_) {
-      if (context.mounted) _message(context, 'Could not reach Monloader. Check the URL and token.');
+      if (context.mounted) {
+        Kurumi.showErrorToast(context, 'Could not reach Monloader. Check the URL and token.');
+      }
     }
   }
 
-  static void _message(BuildContext context, String text) {
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(text)));
-  }
 }
