@@ -19,6 +19,7 @@ import '../../../configs/create/routes.dart';
 import '../../../debug/routes.dart';
 import '../../../developer_options/l10n.dart';
 import '../../../developer_options/widgets.dart';
+import '../../../monloader/monloader.dart';
 import '../../../premiums/providers.dart';
 import '../../../premiums/routes.dart';
 import '../../../premiums/types.dart';
@@ -632,6 +633,11 @@ class SettingsPageOtherSection extends ConsumerWidget {
         const Divider(),
         _SettingsSection(
           label: context.t.settings.other_settings,
+        ),
+        SettingTile(
+          title: 'Monloader settings',
+          leading: const KurumiIcon(KurumiIcons.settingsFa),
+          onTap: () => Monloader.configure(context),
         ),
         if (ref.watch(hasPremiumProvider))
           ref

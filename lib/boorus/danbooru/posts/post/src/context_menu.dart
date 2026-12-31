@@ -7,6 +7,7 @@ import 'package:selection_mode/selection_mode.dart';
 
 // Project imports:
 import '../../../../../core/bookmarks/providers.dart';
+import '../../../../../core/monloader/monloader.dart';
 import '../../../../../core/bookmarks/types.dart';
 import '../../../../../core/configs/config/providers.dart';
 import '../../../../../core/downloads/downloader/providers.dart';
@@ -52,6 +53,11 @@ class DanbooruPostContextMenu extends ConsumerWidget {
 
     return KurumiContextMenu(
       menuItemsBuilder: (context) => [
+        if (postLinkGenerator.getLink(post).isNotEmpty)
+          KurumiContextMenuTile(
+            title: 'Send to Monloader',
+            onTap: () => Monloader.send(feedbackContext, postLinkGenerator.getLink(post)),
+          ),
         KurumiContextMenuTile(
           title: context.t.download.download,
           onTap: () {
