@@ -67,11 +67,52 @@ class Monloader {
     return saved == true;
   }
 
+  static Uri? postLink(String value) {
+    final uri = Uri.tryParse(value.trim());
+    if (uri == null || !{'http', 'https'}.contains(uri.scheme) ||
+        uri.host.isEmpty || uri.userInfo.isNotEmpty) return null;
+    return uri;
+  }
+
+  // Custom engines may not provide a post page URL.
+  static Future<String?> _requestPostLink(BuildContext context) async {
+    final controller = TextEditingController();
+    String? error;
+    final result = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: const Text('Post URL for Monloader'),
+          content: TextField(
+            controller: controller,
+            keyboardType: TextInputType.url,
+            autocorrect: false,
+            decoration: InputDecoration(labelText: 'Post page URL', errorText: error),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Cancel')),
+            TextButton(onPressed: () {
+              final link = postLink(controller.text);
+              if (link == null) {
+                setState(() => error = 'Enter a valid HTTP or HTTPS URL.');
+                return;
+              }
+              Navigator.pop(dialogContext, link.toString());
+            }, child: const Text('Continue')),
+          ],
+        ),
+      ),
+    );
+    controller.dispose();
+    return result;
+  }
+
   static Future<void> send(BuildContext context, String postUrl) async {
-    final post = Uri.tryParse(postUrl);
-    if (post == null || !{'http', 'https'}.contains(post.scheme) || post.host.isEmpty) {
-      _message(context, 'This post has no supported web link.');
-      return;
+    if (postLink(postUrl) == null) {
+      final supplied = await _requestPostLink(context);
+      if (supplied == null || !context.mounted) return;
+      postUrl = supplied;
     }
     try {
       var url = await _storage.read(key: _urlKey);

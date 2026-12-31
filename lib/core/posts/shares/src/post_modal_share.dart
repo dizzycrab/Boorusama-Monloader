@@ -92,16 +92,15 @@ class PostModalShare extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            if (booruLink.isNotEmpty)
-              ListTile(
-                title: const Text('Send to Monloader'),
-                leading: const Icon(Icons.send),
-                onTap: () {
-                  final parent = Navigator.of(context);
-                  parent.pop();
-                  Monloader.send(parent.context, booruLink);
-                },
-              ),
+            ListTile(
+              title: const Text('Send to Monloader'),
+              leading: const Icon(Icons.send),
+              onTap: () {
+                final parent = Navigator.of(context);
+                parent.pop();
+                Monloader.send(parent.context, booruLink);
+              },
+            ),
             switch (sourceLink) {
               final WebSource s => ListTile(
                 title: Text(context.t.post.detail.share.source),

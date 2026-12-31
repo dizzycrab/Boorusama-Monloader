@@ -73,7 +73,6 @@ class _MonloaderThumbnailButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final link = ref.watch(postLinkGeneratorProvider(ref.watchConfigAuth)).getLink(post);
-    if (link.isEmpty) return const SizedBox.shrink();
     return _CompactActionBackground(
       diameter: 32,
       child: IconButton(

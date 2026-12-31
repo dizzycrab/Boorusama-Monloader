@@ -70,11 +70,10 @@ class GeneralPostContextMenu extends ConsumerWidget {
 
         return KurumiContextMenu(
           menuItemsBuilder: (context) => [
-            if (postLinkGenerator.getLink(post).isNotEmpty)
-              KurumiContextMenuTile(
-                title: 'Send to Monloader',
-                onTap: () => Monloader.send(feedbackContext, postLinkGenerator.getLink(post)),
-              ),
+            KurumiContextMenuTile(
+              title: 'Send to Monloader',
+              onTap: () => Monloader.send(feedbackContext, postLinkGenerator.getLink(post)),
+            ),
             KurumiContextMenuTile(
               title: 'Monloader settings',
               onTap: () => Monloader.configure(feedbackContext),
