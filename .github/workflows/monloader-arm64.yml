@@ -44,7 +44,7 @@ jobs:
       - name: Test Monloader integration
         run: flutter test --no-pub test/monloader_test.dart
       - name: Build APK
-        run: flutter build apk --flavor prod --release --no-pub --target-platform android-arm64
+        run: flutter build apk --flavor prod --release --no-pub --target-platform android-arm64 --split-per-abi
       - uses: actions/upload-artifact@v4
         with:
           name: boorusama-monloader-arm64-apk
