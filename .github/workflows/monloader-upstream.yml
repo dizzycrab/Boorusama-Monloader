@@ -18,29 +18,36 @@ jobs:
         with:
           ref: master
           fetch-depth: 0
-      - name: Propose latest upstream release
+      - name: Propose upstream changes after a new release
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           tag=$(gh api repos/khoadng/Boorusama/releases/latest --jq .tag_name)
-          git fetch https://github.com/khoadng/Boorusama.git "refs/tags/$tag"
+          previous=$(cat .github/monloader-upstream-release)
+          if [[ "$tag" == "$previous" ]]; then
+            echo "Release $tag is already tracked."
+            exit 0
+          fi
+          git fetch https://github.com/khoadng/Boorusama.git master
           upstream=$(git rev-parse 'FETCH_HEAD^{commit}')
-          if git merge-base --is-ancestor "$upstream" HEAD; then
-            echo 'Latest release is already included.'
-            exit 0
-          fi
           branch="upstream-release-${upstream:0:12}"
-          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
-            echo 'Update branch already exists.'
-            exit 0
-          fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git switch -c "$branch"
-          git merge --no-ff --no-edit "$upstream"
-          git push origin "$branch"
-          gh pr create --base master --head "$branch" --title "Update Boorusama to $tag" \
-            --body 'Upstream release merged into the Monloader fork. Review the Android build before merging.'
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+            git fetch origin "$branch"
+            git switch -c "$branch" FETCH_HEAD
+          else
+            git switch -c "$branch"
+            git merge --no-ff --no-edit "$upstream"
+            printf '%s\n' "$tag" > .github/monloader-upstream-release
+            git add .github/monloader-upstream-release
+            git commit -m "Track Boorusama release $tag"
+            git push origin "$branch"
+          fi
+          if ! gh pr view "$branch" >/dev/null 2>&1; then
+            gh pr create --base master --head "$branch" --title "Update Boorusama to $tag" \
+              --body 'Upstream master merged after a new release. Review the Android build before merging.'
+          fi
           gh workflow run monloader-android.yml --ref master -f "ref=$branch"
