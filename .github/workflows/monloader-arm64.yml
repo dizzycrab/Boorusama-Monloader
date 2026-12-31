@@ -1,0 +1,52 @@
+name: Monloader Android ARM64 build
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or tag to build
+        required: false
+        default: master
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref || github.ref }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          cache: true
+      - name: Install Android SDK components
+        shell: bash
+        run: |
+          set -euo pipefail
+          ndk=$(sed -n 's/^boorusama\.android\.ndk=//p' android/gradle.properties)
+          platform=$(sed -n 's/^boorusama\.android\.compileSdk=//p' android/gradle.properties)
+          tools=$(sed -n 's/^boorusama\.android\.buildTools=//p' android/gradle.properties)
+          sdkmanager=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
+          test -x "$sdkmanager"
+          "$sdkmanager" "platforms;android-${platform:?}" "build-tools;${tools:?}" "ndk;${ndk:?}"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
+      - name: Generate project files
+        run: BOORUSAMA_USE_FVM=false ./init.sh
+      - name: Test Monloader integration
+        run: flutter test --no-pub test/monloader_test.dart
+      - name: Build APK
+        run: flutter build apk --flavor prod --release --no-pub --target-platform android-arm64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: boorusama-monloader-arm64-apk
+          path: build/app/outputs/flutter-apk/*prod*release*.apk
+          if-no-files-found: error
