@@ -51,7 +51,7 @@ extensions.configure<ApplicationExtension> {
     }
 
     defaultConfig {
-        applicationId = "com.degenk.boorusama"
+        applicationId = "com.degenk.boorusama.monloader"
         minSdk = minSdkVersion
         targetSdk = targetSdkVersion
         versionCode = flutter.versionCode
@@ -94,7 +94,7 @@ extensions.configure<ApplicationExtension> {
 
         create("prod") {
             dimension = "boorusama"
-            resValue("string", "app_name", "Boorusama")
+            resValue("string", "app_name", "Boorusama Monloader")
         }
     }
 }

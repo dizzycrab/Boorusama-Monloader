@@ -10,9 +10,11 @@ import '../../../../configs/config/providers.dart';
 import '../../../../configs/listing/providers.dart';
 import '../../../../configs/listing/types.dart';
 import '../../../../downloads/downloader/providers.dart';
+import '../../../../monloader/monloader.dart';
 import '../../../../routers/routers.dart';
 import '../../../details_parts/widgets.dart';
 import '../../../post/types.dart';
+import '../../../post/providers.dart';
 
 class DefaultImagePreviewQuickActions extends ConsumerWidget {
   const DefaultImagePreviewQuickActions({required this.post, super.key});
@@ -42,6 +44,7 @@ class DefaultImagePreviewQuickActions extends ConsumerWidget {
           diameter: 32,
           child: _ThumbnailDownloadButton(post: post),
         ),
+        ThumbnailAction.monloader => _MonloaderThumbnailButton(post: post),
         ThumbnailAction.artist =>
           artist == null
               ? null
@@ -60,6 +63,26 @@ class DefaultImagePreviewQuickActions extends ConsumerWidget {
       }
     }
     return ThumbnailActionGroup(children: buttons);
+  }
+}
+
+class _MonloaderThumbnailButton extends ConsumerWidget {
+  const _MonloaderThumbnailButton({required this.post});
+  final Post post;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final link = ref.watch(postLinkGeneratorProvider(ref.watchConfigAuth)).getLink(post);
+    if (link.isEmpty) return const SizedBox.shrink();
+    return _CompactActionBackground(
+      diameter: 32,
+      child: IconButton(
+        padding: const EdgeInsets.all(4),
+        tooltip: 'Send to Monloader',
+        onPressed: () => Monloader.send(context, link),
+        icon: const Icon(Icons.send),
+      ),
+    );
   }
 }
 

@@ -12,6 +12,7 @@ import '../../../../bookmarks/types.dart';
 import '../../../../boorus/engine/providers.dart';
 import '../../../../configs/config/providers.dart';
 import '../../../../downloads/downloader/providers.dart';
+import '../../../../monloader/monloader.dart';
 import '../../../../router.dart';
 import '../../../../tags/show/routes.dart';
 import '../../../favorites/widgets.dart';
@@ -69,6 +70,15 @@ class GeneralPostContextMenu extends ConsumerWidget {
 
         return KurumiContextMenu(
           menuItemsBuilder: (context) => [
+            if (postLinkGenerator.getLink(post).isNotEmpty)
+              KurumiContextMenuTile(
+                title: 'Send to Monloader',
+                onTap: () => Monloader.send(feedbackContext, postLinkGenerator.getLink(post)),
+              ),
+            KurumiContextMenuTile(
+              title: 'Monloader settings',
+              onTap: () => Monloader.configure(feedbackContext),
+            ),
             KurumiContextMenuTile(
               title: context.t.download.download,
               onTap: () {

@@ -12,6 +12,7 @@ import '../../../../foundation/filesystem.dart';
 import '../../../config_widgets/website_logo.dart';
 import '../../../configs/config/types.dart';
 import '../../../downloads/filename/types.dart';
+import '../../../monloader/monloader.dart';
 import '../../details/providers.dart';
 import '../../post/providers.dart';
 import '../../post/types.dart';
@@ -91,6 +92,16 @@ class PostModalShare extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (booruLink.isNotEmpty)
+              ListTile(
+                title: const Text('Send to Monloader'),
+                leading: const Icon(Icons.send),
+                onTap: () {
+                  final parent = Navigator.of(context);
+                  parent.pop();
+                  Monloader.send(parent.context, booruLink);
+                },
+              ),
             switch (sourceLink) {
               final WebSource s => ListTile(
                 title: Text(context.t.post.detail.share.source),

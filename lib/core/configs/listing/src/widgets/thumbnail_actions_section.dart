@@ -87,6 +87,7 @@ class _ActionTile extends StatelessWidget {
                 ThumbnailAction.bookmark => context.t.post.action.bookmark,
                 ThumbnailAction.download => context.t.download.download,
                 ThumbnailAction.artist => context.t.post.action.view_artist,
+                ThumbnailAction.monloader => 'Send to Monloader',
               }),
             ),
           )

@@ -1,0 +1,46 @@
+name: Check Boorusama releases
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+      - name: Propose latest upstream release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=$(gh api repos/khoadng/Boorusama/releases/latest --jq .tag_name)
+          git fetch https://github.com/khoadng/Boorusama.git "refs/tags/$tag"
+          upstream=$(git rev-parse 'FETCH_HEAD^{commit}')
+          if git merge-base --is-ancestor "$upstream" HEAD; then
+            echo 'Latest release is already included.'
+            exit 0
+          fi
+          branch="upstream-release-${upstream:0:12}"
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+            echo 'Update branch already exists.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git merge --no-ff --no-edit "$upstream"
+          git push origin "$branch"
+          gh pr create --base master --head "$branch" --title "Update Boorusama to $tag" \
+            --body 'Upstream release merged into the Monloader fork. Review the Android build before merging.'
+          gh workflow run monloader-android.yml --ref master -f "ref=$branch"

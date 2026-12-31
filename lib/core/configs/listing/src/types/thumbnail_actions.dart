@@ -1,7 +1,7 @@
 // Package imports:
 import 'package:equatable/equatable.dart';
 
-enum ThumbnailAction { defaultAction, bookmark, download, artist }
+enum ThumbnailAction { defaultAction, bookmark, download, artist, monloader }
 
 final class ThumbnailActions extends Equatable {
   factory ThumbnailActions({
@@ -55,6 +55,7 @@ final class ThumbnailActions extends Equatable {
     'bookmark' => ThumbnailAction.bookmark,
     'download' => ThumbnailAction.download,
     'artist' => ThumbnailAction.artist,
+    'monloader' => ThumbnailAction.monloader,
     _ => null,
   };
 
