@@ -30,7 +30,6 @@ jobs:
         with:
           flutter-version-file: .fvmrc
           cache: true
-      - uses: android-actions/setup-android@v3
       - name: Install Android SDK components
         shell: bash
         run: |
@@ -38,7 +37,9 @@ jobs:
           ndk=$(sed -n 's/^boorusama\.android\.ndk=//p' android/gradle.properties)
           platform=$(sed -n 's/^boorusama\.android\.compileSdk=//p' android/gradle.properties)
           tools=$(sed -n 's/^boorusama\.android\.buildTools=//p' android/gradle.properties)
-          sdkmanager "platforms;android-${platform:?}" "build-tools;${tools:?}" "ndk;${ndk:?}"
+          sdkmanager=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
+          test -x "$sdkmanager"
+          "$sdkmanager" "platforms;android-${platform:?}" "build-tools;${tools:?}" "ndk;${ndk:?}"
       - name: Generate project files
         run: BOORUSAMA_USE_FVM=false ./init.sh
       - name: Test Monloader integration
