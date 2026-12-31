@@ -30,6 +30,7 @@ jobs:
         with:
           flutter-version-file: .fvmrc
           cache: true
+      - uses: android-actions/setup-android@v3
       - name: Install Android SDK components
         shell: bash
         run: |
